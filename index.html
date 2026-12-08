@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AED 校園急救實驗室</title>
+<meta name="description" content="拆開一臺 AED：3D 零件拆解、心律判讀與去顫原理、校園成人急救演練與自我測驗。可離線使用的繁體中文教材。">
+<meta name="theme-color" content="#225848">
+<meta name="color-scheme" content="light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AED 校園急救實驗室">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AED 校園急救實驗室">
+<meta property="og:description" content="拆開一臺 AED：3D 零件拆解、心律判讀與去顫原理、校園成人急救演練與自我測驗。可離線使用的繁體中文教材。">
+<meta property="og:image" content="icons/icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css">
+<!-- Three.js r160（自原檔抽出為獨立檔案，可被瀏覽器與 Service Worker 快取） -->
+<script defer src="js/vendor/three.min.js"></script>
+<script defer src="js/app.js"></script>
+<script defer src="js/pwa.js"></script>
+</head>
+<body>
+
+<header><div class="wrap brand"><div class="mark"><b aria-hidden="true">ϟ</b><span>校園急救實驗室</span></div><button id="audio" aria-pressed="false">語音與音效：關</button></div></header>
+<div class="wrap">
+<section class="hero"><div><h1>拆開一臺 AED</h1><p>從零件、心律判讀，到校園成人急救演練。</p></div><div class="urgent">真實急救請立即打 119，依接線人員與 AED 指示操作</div></section>
+<nav aria-label="教材章節">
+<button data-mode="parts" aria-pressed="true">立體拆解</button><button data-mode="how" aria-pressed="false">運作原理</button><button data-mode="practice" aria-pressed="false">校園演練</button><button data-mode="quiz" aria-pressed="false">測驗與紀錄</button>
+</nav>
+<main>
+<section class="stage" aria-label="AED 立體場景">
+<div class="view" id="view">
+<canvas id="scene" tabindex="0" aria-label="3D 視窗，可用方向鍵旋轉，使用加減鍵縮放，按 Home 回到全景"></canvas>
+<div class="stamp" id="stamp">AED ｜ 拆解檢視</div><div class="spots" id="spots"></div>
+<div class="telemetry" id="telemetry" hidden></div>
+<div class="instruction">拖曳／單指旋轉 · 滾輪／雙指縮放</div>
+<div class="fallback" id="fallback" hidden><p>此瀏覽器無法啟動 WebGL。仍可用下方或右側按鈕閱讀教材、完成演練與測驗。</p></div>
+</div>
+<div class="toolbar"><button id="home">回到全景</button><button id="zoomIn" aria-label="放大">＋</button><button id="zoomOut" aria-label="縮小">−</button><button id="topView">俯視</button><label id="splitControl" for="split"><span>拆解距離</span><input type="range" id="split" min="0" max="100" value="85"></label></div>
+</section>
+<aside class="panel">
+<section id="parts"><div class="name">結構與功能</div><h2>看見 AED 裡面</h2><p>AED 是自動體外心臟電擊去顫器。點選模型編號或零件名稱，觀察各部分如何配合。</p><div class="grid" id="partButtons"></div><div class="partInfo" id="partInfo" aria-live="polite"></div><div class="note">這是通用教學模型。各廠牌配置與按鍵不同，請依現場機型圖示與語音操作。真機內部為高壓電路，勿自行拆卸。</div></section>
+<section id="how" hidden><div class="name">訊號與能量</div><h2>何時需要電擊？</h2>
+<label for="rhythm">選擇模擬心律</label><select class="select" id="rhythm"><option value="vf">心室顫動（VF）</option><option value="vt">無脈搏心室頻脈（pVT）</option><option value="asys">心靜止（心室無電活動）</option></select>
+<div class="signal"><small id="waveLabel">示意波形｜無診斷用途</small><canvas id="wave" role="img" aria-label="示意心律波形"></canvas></div>
+<ol class="steps" id="howSteps"></ol><div class="partInfo" id="howInfo" aria-live="polite"></div>
+<small id="energyLabel">概念充電量 0%</small><div class="meter"><i id="energy"></i></div>
+<div class="controls"><button id="howPlay" class="primary">播放原理</button><button id="howNext">下一步</button><button id="howReset">重設</button></div>
+</section>
+<section id="practice" hidden><div class="name">成人緊急情境</div><h2>校園大廳有人倒下</h2><label for="case">演練案例</label><select class="select" id="case"><option value="vf">案例 A｜AED 建議電擊</option><option value="asys">案例 B｜AED 不建議電擊</option></select>
+<ol class="steps" id="practiceSteps"></ol><div class="partInfo" aria-live="polite"><h3 id="taskTitle"></h3><p id="taskText"></p></div>
+<div class="controls" id="actions"></div><div class="feedback" id="practiceFeedback" role="status" hidden></div>
+<p><small>貼片位置可用「俯視」查看。半自動 AED 教學模擬。實務上也有全自動機型，清場後由設備依提示施放。</small></p>
+</section>
+<section id="quiz" hidden><div class="name">自我檢測</div><h2>確認你會怎麼做</h2><p id="record"></p><form id="quizForm"></form><div class="controls"><button id="retryQuiz" type="button">重新作答</button></div><div class="feedback" id="quizResult" role="status" hidden></div></section>
+</aside>
+</main>
+<section class="lower" aria-label="教學補充">
+<div class="card"><h3>成人「叫叫壓電」</h3><p>確認環境安全後，確認反應。無反應時大聲求救，請人打 119 並拿 AED。若沒有正常呼吸（含僅有喘息），立即壓胸。AED 到場後遵照指示。</p><p>壓胸位置為胸骨下半部、胸部中央，成人每分鐘 100–120 下、深 5–6 公分。每次讓胸部完全回彈，盡量減少中斷。</p></div>
+<div class="card"><h3>課堂探究</h3>
+<details><summary>為什麼分析心律時要停止碰觸？</summary><p>碰觸、搬動或持續壓胸可能干擾訊號。依語音暫停接觸，等 AED 完成分析或電擊後立即恢復 CPR。</p></details>
+<details><summary>不建議電擊，是否代表患者沒事？</summary><p>不代表。某些心律無法用電擊處理。若患者仍無反應且無正常呼吸，依 AED 與 119 指示繼續 CPR。</p></details>
+<details><summary>同一組貼片如何兼顧感測與治療？</summary><p>同一組貼片可把胸壁上的心電訊號送入機器，也能在設備判定需要時，讓去顫脈衝經胸壁傳遞。</p></details>
+</div></section>
+<footer>成人教學模擬。心律與能量圖皆為概念示意。參考資料為 <a href="https://dep.mohw.gov.tw/doma/dl-13882-22bd0839-e9ad-45b6-8665-1bdd2344446a.html#page=2" target="_blank" rel="noopener">衛生福利部 CPR＋AED 指引</a>、<a href="https://www.nfa.gov.tw/cht/index.php?article_id=905&code=list&flag=detail&ids=21" target="_blank" rel="noopener">內政部消防署民眾版成人 CPR</a>、<a href="https://pubmed.ncbi.nlm.nih.gov/41122884/" target="_blank" rel="noopener">美國心臟協會 CPR 指引</a>及 <a href="https://www.fda.gov/medical-devices/cardiovascular-devices/automated-external-defibrillators-aeds" target="_blank" rel="noopener">美國 FDA AED 說明</a>。</footer>
+</div>
+<noscript><p class="wrap">請啟用 JavaScript 以操作立體模型和演練。</p></noscript>
+</body>
+</html>
